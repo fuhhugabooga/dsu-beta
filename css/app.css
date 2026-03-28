@@ -43,6 +43,8 @@
 
 html {
     scroll-behavior: smooth;
+    overflow: hidden;
+    height: 100%;
 }
 
 /* Skip navigation link for accessibility */
