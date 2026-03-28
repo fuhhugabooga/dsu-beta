@@ -1800,7 +1800,8 @@ body {
     #stats-overlay .stat-card {
         margin-bottom: 0;
         padding: 4px 8px;
-        min-width: 60px;
+        min-width: 55px;
+        text-align: center;
     }
 
     #stats-overlay .stat-value {
@@ -1808,7 +1809,10 @@ body {
     }
 
     #stats-overlay .stat-label {
-        font-size: 0.5rem;
+        font-size: 0.45rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     /* Network layout stacks vertically on mobile */
