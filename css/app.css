@@ -45,6 +45,24 @@ html {
     scroll-behavior: smooth;
 }
 
+/* Skip navigation link for accessibility */
+.skip-nav {
+    position: absolute;
+    top: -100%;
+    left: 16px;
+    z-index: 10000;
+    padding: 8px 16px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: top 0.2s;
+}
+.skip-nav:focus {
+    top: 8px;
+}
+
 body {
     font-family: 'Nunito', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);

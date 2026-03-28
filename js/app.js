@@ -57,7 +57,17 @@ async function init() {
             navigateTo(initialPage);
         }
         if (initialPartner) {
-            setTimeout(() => selectNodeByName(initialPartner), 1200);
+            // Wait for simulation to settle before selecting partner
+            let attempts = 0;
+            const trySelect = () => {
+                attempts++;
+                selectNodeByName(initialPartner);
+                // Retry up to 20 times (4 seconds total) if node not yet positioned
+                if (attempts < 20) {
+                    setTimeout(trySelect, 200);
+                }
+            };
+            setTimeout(trySelect, 300);
         }
 
         // Listen for hash changes
@@ -120,6 +130,15 @@ function navigateTo(page) {
 
 function finishNavigation(page, nextEl) {
     currentPage = page;
+
+    // Update page title for accessibility and bookmarking
+    const pageTitles = {
+        network: 'Rețea parteneri',
+        knowledgegraph: 'Graf cunoaștere',
+        statistics: 'Statistici',
+        about: 'Despre proiect'
+    };
+    document.title = (pageTitles[page] || 'Acasă') + ' — Ecosistemul Partenerilor DSU';
 
     // Update URL hash
     history.replaceState(null, '', `#${page}`);
@@ -221,6 +240,7 @@ function setupMobileNav() {
             closeMobileNav();
         } else {
             dropdown.classList.remove('hidden');
+            dropdown.setAttribute('aria-hidden', 'false');
             toggle.classList.add('active');
         }
     });
@@ -236,7 +256,10 @@ function setupMobileNav() {
 function closeMobileNav() {
     const dropdown = document.getElementById('mobile-nav-dropdown');
     const toggle = document.getElementById('mobile-nav-toggle');
-    if (dropdown) dropdown.classList.add('hidden');
+    if (dropdown) {
+        dropdown.classList.add('hidden');
+        dropdown.setAttribute('aria-hidden', 'true');
+    }
     if (toggle) toggle.classList.remove('active');
 }
 

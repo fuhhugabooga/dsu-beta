@@ -350,8 +350,11 @@ function renderGraph() {
       .id(d => d.id)
       .distance(d => {
         // Shorter links within same type-zone, longer across zones
-        const srcType = (typeof d.source === "object" ? d.source : visibleNodes.find(n => n.id === d.source))?.type;
-        const tgtType = (typeof d.target === "object" ? d.target : visibleNodes.find(n => n.id === d.target))?.type;
+        const srcNode = typeof d.source === "object" ? d.source : visibleNodes.find(n => n.id === d.source);
+        const tgtNode = typeof d.target === "object" ? d.target : visibleNodes.find(n => n.id === d.target);
+        if (!srcNode || !tgtNode) return 200;
+        const srcType = srcNode.type;
+        const tgtType = tgtNode.type;
         return srcType === tgtType ? 100 : 200;
       })
       .strength(0.3))

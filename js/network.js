@@ -23,6 +23,14 @@ let fonssExpanded = false;
 let initialLoadComplete = false;
 let keyboardFocusIndex = -1;
 
+// HTML escape utility to prevent XSS
+function escapeHtml(str) {
+    if (!str) return '';
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+}
+
 // Filter state
 let filterState = {
     domains: [],
@@ -543,10 +551,10 @@ function zoomReset() {
 
 function showTooltip(event, d, el) {
     const { nodes, edges } = allNetworkData;
-    let html = `<div class="tooltip-name">${d.data.label}</div>`;
+    let html = `<div class="tooltip-name">${escapeHtml(d.data.label)}</div>`;
 
     if (d.type === 'Partner') {
-        html += `<div class="tooltip-type">${d.entityType}</div>`;
+        html += `<div class="tooltip-type">${escapeHtml(d.entityType)}</div>`;
         const domainCount = edges.filter(e => e.source === d.id).length;
         html += `<div class="tooltip-connections">${domainCount} domenii conectate</div>`;
         if (d.data.strategic) html += `<div style="color:#f59e0b;font-size:0.72rem">Partener strategic</div>`;
@@ -688,8 +696,8 @@ function showDetailCard(d) {
     let html = '';
 
     if (d.type === 'Partner') {
-        html += `<div class="detail-name">${d.data.label}</div>`;
-        html += `<div class="detail-type">${d.entityType}</div>`;
+        html += `<div class="detail-name">${escapeHtml(d.data.label)}</div>`;
+        html += `<div class="detail-type">${escapeHtml(d.entityType)}</div>`;
 
         let badges = '';
         if (d.data.strategic) badges += '<span class="badge badge-strategic">Partener strategic</span>';
@@ -697,7 +705,7 @@ function showDetailCard(d) {
         if (d.data.isFonssMember) badges += '<span class="badge badge-fonss">FONSS</span>';
         if (badges) html += `<div class="detail-badges">${badges}</div>`;
 
-        html += `<div class="detail-desc">${d.data.description}</div>`;
+        html += `<div class="detail-desc">${escapeHtml(d.data.description)}</div>`;
 
         html += `<div class="detail-domains-label">Domenii de activitate</div>`;
         html += `<div class="detail-domains">`;
@@ -709,7 +717,7 @@ function showDetailCard(d) {
                 .map(e => nodes[e.target]?.label)
                 .filter(Boolean);
             [...new Set(myDomains)].sort().forEach(dom => {
-                html += `<span class="tag-domain">${dom}</span>`;
+                html += `<span class="tag-domain">${escapeHtml(dom)}</span>`;
             });
         }
         html += `</div>`;
@@ -720,7 +728,7 @@ function showDetailCard(d) {
             .map(e => nodes[e.source]?.label)
             .filter(Boolean);
 
-        html += `<div class="detail-name">${d.data.label}</div>`;
+        html += `<div class="detail-name">${escapeHtml(d.data.label)}</div>`;
         html += `<div class="detail-type">Domeniu de activitate</div>`;
         html += `<div class="domain-partner-count">Acest domeniu conecteaza <strong>${linkedPartners.length}</strong> parteneri.</div>`;
 
@@ -728,7 +736,7 @@ function showDetailCard(d) {
             html += `<div class="detail-domains-label" style="margin-top:12px">Parteneri conectati</div>`;
             html += `<div class="detail-domains">`;
             linkedPartners.sort().forEach(name => {
-                html += `<span class="tag-domain">${name}</span>`;
+                html += `<span class="tag-domain">${escapeHtml(name)}</span>`;
             });
             html += `</div>`;
         }
@@ -1020,16 +1028,33 @@ function buildSearch(networkData) {
         }
 
         resultsEl.innerHTML = matches.map(m =>
-            `<div class="search-result-item" data-id="${m.id}">${m.label}</div>`
+            `<div class="search-result-item" data-id="${escapeHtml(m.id)}">${escapeHtml(m.label)}</div>`
         ).join('');
         resultsEl.classList.remove('hidden');
 
         resultsEl.querySelectorAll('.search-result-item[data-id]').forEach(item => {
             item.addEventListener('click', () => {
                 const id = item.dataset.id;
-                const node = currentNodes.find(n => n.id === id);
+                let node = currentNodes.find(n => n.id === id);
+                if (!node) {
+                    // Node not visible due to filters — reset filters to show all
+                    filterState.domains = [...allNetworkData.allDomains];
+                    filterState.entityTypes = [];
+                    filterState.specialFilters = [];
+                    filterState.specialFilter = null;
+                    // Sync desktop filter checkboxes
+                    document.querySelectorAll('#domain-filters input[type="checkbox"]').forEach(cb => cb.checked = true);
+                    document.querySelectorAll('#entity-filters input[type="checkbox"]').forEach(cb => cb.checked = false);
+                    document.querySelectorAll('#special-filters input[type="checkbox"]').forEach(cb => cb.checked = false);
+                    rebuildGraph();
+                    node = currentNodes.find(n => n.id === id);
+                }
                 if (node) {
-                    selectNode(node);
+                    // Wait for simulation to settle before selecting
+                    setTimeout(() => {
+                        const n = currentNodes.find(n2 => n2.id === id);
+                        if (n) selectNode(n);
+                    }, 500);
                 }
                 input.value = '';
                 resultsEl.classList.add('hidden');
@@ -1303,10 +1328,10 @@ function setupNavHelp() {
         </div>
         <div class="nav-help-subtitle">Cum navigati</div>
         <div class="nav-help-content">
-            <div class="nav-help-item"><strong>Hover</strong> pe un nod &ndash; vezi conexiunile</div>
-            <div class="nav-help-item"><strong>Click</strong> pe un nod &ndash; vezi detaliile partenerului</div>
-            <div class="nav-help-item"><strong>Scroll</strong> &ndash; zoom in/out pe retea</div>
-            <div class="nav-help-item"><strong>Drag</strong> &ndash; muta vizualizarea sau noduri individuale</div>
+            <div class="nav-help-item"><strong>Hover / Tap</strong> pe un nod &ndash; vezi conexiunile</div>
+            <div class="nav-help-item"><strong>Click / Tap</strong> pe un nod &ndash; vezi detaliile partenerului</div>
+            <div class="nav-help-item"><strong>Scroll / Pinch</strong> &ndash; zoom in/out pe retea</div>
+            <div class="nav-help-item"><strong>Drag / Swipe</strong> &ndash; muta vizualizarea sau noduri individuale</div>
             <div class="nav-help-item"><strong>Filtre</strong> &ndash; foloseste bara de sus pentru a filtra parteneri</div>
         </div>
     `;
@@ -1356,10 +1381,10 @@ function setupGraphToolbar() {
     const toolbar = document.createElement('div');
     toolbar.className = 'graph-toolbar';
     toolbar.innerHTML = `
-        <button class="graph-toolbar-btn" id="reset-zoom-btn" title="Resetare zoom (Home)">
+        <button class="graph-toolbar-btn" id="reset-zoom-btn" title="Resetare zoom (Home)" aria-label="Resetare zoom">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         </button>
-        <button class="graph-toolbar-btn" id="export-graph-btn" title="Descarcă graful (SVG)">
+        <button class="graph-toolbar-btn" id="export-graph-btn" title="Descarcă graful (SVG)" aria-label="Descarcă graful ca imagine SVG">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </button>
     `;

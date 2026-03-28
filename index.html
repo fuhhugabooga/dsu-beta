@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ecosistemul Partenerilor DSU</title>
     <meta name="description" content="Vizualizare interactivă a rețelei de parteneriate DSU – Departamentul pentru Situații de Urgență din România">
+    <meta property="og:title" content="Ecosistemul Partenerilor DSU">
+    <meta property="og:description" content="Vizualizare interactivă a rețelei de parteneriate DSU">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://alexcontpegugal.github.io/dsu-beta/">
+    <meta name="twitter:card" content="summary">
     <link rel="icon" type="image/png" href="logos/dsu.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,20 +19,21 @@
     <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
+    <a href="#main-content" class="skip-nav">Sari la conținut</a>
     <!-- ====== NAVBAR ====== -->
     <header id="app-header">
         <div class="header-left">
-            <a href="https://www.dsu.mai.gov.ro/" target="_blank" class="header-logo-link">
+            <a href="https://www.dsu.mai.gov.ro/" target="_blank" rel="noopener noreferrer" class="header-logo-link">
                 <img src="logos/dsu.png" alt="DSU" class="header-logo-img">
             </a>
             <span class="header-brand">Ecosistemul partenerilor DSU</span>
         </div>
 
         <nav id="main-nav">
-            <a class="nav-link active" data-page="network">Rețea parteneri</a>
-            <a class="nav-link" data-page="knowledgegraph">Graf cunoaștere</a>
-            <a class="nav-link" data-page="statistics">Statistici</a>
-            <a class="nav-link" data-page="about">Despre proiect</a>
+            <a class="nav-link active" data-page="network" href="#network">Rețea parteneri</a>
+            <a class="nav-link" data-page="knowledgegraph" href="#knowledgegraph">Graf cunoaștere</a>
+            <a class="nav-link" data-page="statistics" href="#statistics">Statistici</a>
+            <a class="nav-link" data-page="about" href="#about">Despre proiect</a>
         </nav>
 
         <div class="header-right">
@@ -35,8 +41,8 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
             </button>
             <div class="header-partner-logos">
-                <a href="https://www.uvt.ro/" target="_blank"><img src="logos/uvt.png" alt="UVT"></a>
-                <a href="https://connectm.uvt.ro/" target="_blank"><img src="logos/S_Logo Fablab (All White) Horizontal.png" alt="Social Fabrics Research Lab"></a>
+                <a href="https://www.uvt.ro/" target="_blank" rel="noopener noreferrer"><img src="logos/uvt.png" alt="UVT"></a>
+                <a href="https://connectm.uvt.ro/" target="_blank" rel="noopener noreferrer"><img src="logos/S_Logo Fablab (All White) Horizontal.png" alt="Social Fabrics Research Lab"></a>
             </div>
             <button id="mobile-nav-toggle" class="mobile-nav-toggle" aria-label="Menu">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
@@ -45,11 +51,11 @@
     </header>
 
     <!-- ====== MOBILE NAV DROPDOWN ====== -->
-    <div id="mobile-nav-dropdown" class="mobile-nav-dropdown hidden">
-        <a class="mobile-nav-link active" data-page="network">Rețea parteneri</a>
-        <a class="mobile-nav-link" data-page="knowledgegraph">Graf cunoaștere</a>
-        <a class="mobile-nav-link" data-page="statistics">Statistici</a>
-        <a class="mobile-nav-link" data-page="about">Despre proiect</a>
+    <div id="mobile-nav-dropdown" class="mobile-nav-dropdown hidden" aria-hidden="true">
+        <a class="mobile-nav-link active" data-page="network" href="#network">Rețea parteneri</a>
+        <a class="mobile-nav-link" data-page="knowledgegraph" href="#knowledgegraph">Graf cunoaștere</a>
+        <a class="mobile-nav-link" data-page="statistics" href="#statistics">Statistici</a>
+        <a class="mobile-nav-link" data-page="about" href="#about">Despre proiect</a>
     </div>
 
     <!-- ====== FILTER BAR (network page only) ====== -->
@@ -61,7 +67,7 @@
             <!-- Search -->
             <div class="fb-search">
                 <svg class="fb-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-                <input type="text" id="search-input" placeholder="Caută partener..." autocomplete="off">
+                <input type="text" id="search-input" placeholder="Caută partener..." autocomplete="off" aria-label="Caută partener">
                 <div id="search-results" class="search-results hidden"></div>
             </div>
 

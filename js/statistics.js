@@ -297,8 +297,10 @@ function renderPrevention(D) {
     // Expertise bar chart
     if (D.expertiza) {
         const sorted = [...D.expertiza].sort((a, b) => parseFloat(a['Număr organizații']) - parseFloat(b['Număr organizații']));
+        const xValues = sorted.map(r => parseFloat(r['Număr organizații']));
+        const maxValue = Math.max(...xValues);
         Plotly.newPlot('chart-expertise', [{
-            x: sorted.map(r => parseFloat(r['Număr organizații'])),
+            x: xValues,
             y: sorted.map(r => r.Value),
             type: 'bar',
             orientation: 'h',
@@ -307,13 +309,13 @@ function renderPrevention(D) {
             textfont: { size: 11 },
             cliponaxis: false,
             marker: {
-                color: sorted.map(r => parseFloat(r['Număr organizații'])),
+                color: xValues,
                 colorscale: 'Reds'
             }
         }], {
             ...PLOTLY_LAYOUT_BASE,
             height: 250,
-            xaxis: { title: '', automargin: true },
+            xaxis: { title: '', automargin: true, range: [0, maxValue + 3] },
             yaxis: { title: '', automargin: true },
             showlegend: false,
             margin: { l: 160, r: 60, t: 10, b: 30 }
@@ -451,7 +453,7 @@ function renderResponseTime(D) {
     const colorMap = {
         'Preluare Apel': '#fdba74',
         'Alertare Resurse': '#fb923c',
-        'Pregatire Echipaj': '#f97316',
+        'Pregătire Echipaj': '#f97316',
         'Deplasare la Caz': '#dc2626'
     };
 
