@@ -1181,27 +1181,43 @@ body {
 /* =========================================
    PARTNER DETAIL CARD (FLOATING)
    ========================================= */
-#partner-detail {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 90%;
-    max-width: 540px;
-    background: rgba(10, 14, 26, 0.96);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid var(--border-accent);
-    border-radius: var(--radius-lg);
-    padding: 20px;
-    z-index: 200;
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(220, 38, 38, 0.1);
-    animation: slideUp var(--motion-base) var(--ease) both;
+/* Network layout: graph + side panel */
+#network-layout {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    position: relative;
 }
 
-@keyframes slideUp {
-    from { opacity: 0; transform: translateX(-50%) translateY(20px); }
-    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+#network-graph-area {
+    flex: 1;
+    position: relative;
+    min-width: 0;
+    transition: flex var(--motion-slow) var(--ease);
+}
+
+/* Side panel for partner detail (desktop) */
+#partner-detail {
+    width: 380px;
+    min-width: 380px;
+    background: rgba(10, 14, 26, 0.98);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-left: 1px solid var(--border-accent);
+    padding: 24px 20px;
+    z-index: 200;
+    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.4);
+    overflow-y: auto;
+    animation: slideInRight var(--motion-base) var(--ease) both;
+}
+
+.detail-drag-handle {
+    display: none; /* Only visible on mobile */
+}
+
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
 }
 
 .close-detail-btn {
@@ -1355,6 +1371,12 @@ body {
     border-radius: 6px;
     font-size: 0.75rem;
     font-weight: 500;
+}
+
+.tag-domain-clickable:hover {
+    background: rgba(220, 38, 38, 0.3);
+    border-color: rgba(220, 38, 38, 0.5);
+    cursor: pointer;
 }
 
 /* =========================================
@@ -1789,20 +1811,42 @@ body {
         font-size: 0.5rem;
     }
 
-    /* Partner detail card on mobile */
+    /* Network layout stacks vertically on mobile */
+    #network-layout {
+        flex-direction: column;
+    }
+
+    #network-graph-area {
+        flex: 1;
+        min-height: 0;
+    }
+
+    /* Partner detail as bottom sheet on mobile */
     #partner-detail {
+        position: fixed;
         bottom: 0;
         left: 0;
         right: 0;
-        transform: none;
         width: 100%;
-        max-width: 100%;
+        min-width: 100%;
+        max-height: 55vh;
+        border-left: none;
+        border-top: 1px solid var(--border-accent);
         border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-        max-height: 50vh;
-        overflow-y: auto;
+        box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.5);
+        animation: slideUpMobile var(--motion-base) var(--ease) both;
     }
 
-    @keyframes slideUp {
+    #partner-detail .detail-drag-handle {
+        display: block;
+        width: 40px;
+        height: 4px;
+        background: var(--text-dim);
+        border-radius: 2px;
+        margin: 0 auto 12px;
+    }
+
+    @keyframes slideUpMobile {
         from { opacity: 0; transform: translateY(30px); }
         to { opacity: 1; transform: translateY(0); }
     }

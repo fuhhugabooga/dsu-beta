@@ -53,9 +53,15 @@ export function initNetwork(networkData) {
     setupKeyboard();
     setupSwipeDismiss();
 
+    let resizeTimer;
     window.addEventListener('resize', () => {
         resizeSVG();
-        if (simulation) simulation.alpha(0.3).restart();
+        if (simulation) simulation.alpha(0.1).restart();
+        // Debounce zoomReset so the graph refits after resize settles
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (!selectedNodeId) zoomReset();
+        }, 300);
     });
 }
 
@@ -646,8 +652,11 @@ function deselectNode() {
         collapseFonss();
     }
 
-    // Zoom back to show full graph
-    zoomReset();
+    // Resize graph after panel closes (desktop layout shift), then zoom to fit
+    requestAnimationFrame(() => {
+        resizeSVG();
+        zoomReset();
+    });
 }
 
 // ---- FONSS EXPANSION ----
@@ -730,13 +739,13 @@ function showDetailCard(d) {
 
         html += `<div class="detail-name">${escapeHtml(d.data.label)}</div>`;
         html += `<div class="detail-type">Domeniu de activitate</div>`;
-        html += `<div class="domain-partner-count">Acest domeniu conecteaza <strong>${linkedPartners.length}</strong> parteneri.</div>`;
+        html += `<div class="domain-partner-count">Acest domeniu conectează <strong>${linkedPartners.length}</strong> parteneri.</div>`;
 
         if (linkedPartners.length > 0) {
-            html += `<div class="detail-domains-label" style="margin-top:12px">Parteneri conectati</div>`;
+            html += `<div class="detail-domains-label" style="margin-top:12px">Parteneri conectați</div>`;
             html += `<div class="detail-domains">`;
             linkedPartners.sort().forEach(name => {
-                html += `<span class="tag-domain">${escapeHtml(name)}</span>`;
+                html += `<span class="tag-domain tag-domain-clickable" data-partner="${escapeHtml(name)}">${escapeHtml(name)}</span>`;
             });
             html += `</div>`;
         }
@@ -744,6 +753,22 @@ function showDetailCard(d) {
 
     content.innerHTML = html;
     detail.classList.remove('hidden');
+
+    // Make partner tags clickable in domain cards
+    content.querySelectorAll('.tag-domain-clickable').forEach(tag => {
+        tag.style.cursor = 'pointer';
+        tag.addEventListener('click', () => {
+            const partnerName = tag.dataset.partner;
+            const node = currentNodes.find(n => n.data?.label === partnerName);
+            if (node) selectNode(node);
+        });
+    });
+
+    // Resize graph after panel opens (desktop layout shift)
+    requestAnimationFrame(() => {
+        resizeSVG();
+        if (simulation) simulation.alpha(0.05).restart();
+    });
 }
 
 // Listen for deselect events
